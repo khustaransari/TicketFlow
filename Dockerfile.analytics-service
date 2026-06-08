@@ -1,0 +1,33 @@
+# Multi-stage build for Analytics Service
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /app
+
+# Copy all pom files first for layer caching
+COPY pom.xml .
+COPY common/pom.xml common/
+COPY order-service/pom.xml order-service/
+COPY notification-service/pom.xml notification-service/
+COPY analytics-service/pom.xml analytics-service/
+
+# Download dependencies (cached layer)
+RUN mvn dependency:go-offline -B || true
+
+# Copy source code
+COPY common/src common/src
+COPY analytics-service/src analytics-service/src
+
+# Build the entire project
+RUN mvn clean package -DskipTests
+
+# Runtime stage
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+
+# Copy the built jar
+COPY --from=build /app/analytics-service/target/*.jar app.jar
+
+# Expose port
+EXPOSE 8082
+
+# Run the application
+ENTRYPOINT ["java", "-jar", "app.jar"]

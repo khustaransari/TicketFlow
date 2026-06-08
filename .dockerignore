@@ -1,0 +1,11 @@
+target/
+.git/
+.idea/
+*.iml
+.DS_Store
+*.log
+load-test-data.json
+README.md
+QUICKSTART.md
+load-test.sh
+.gitignore

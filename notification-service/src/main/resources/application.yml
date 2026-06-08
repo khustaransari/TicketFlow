@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: notification-service
+  
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+    properties:
+      spring.json.trusted.packages: "*"
+
+server:
+  port: ${SERVER_PORT:8081}
+
+kafka:
+  topic:
+    order-events: order-events
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.ticketflow: INFO
+    org.springframework.kafka: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
